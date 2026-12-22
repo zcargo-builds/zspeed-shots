@@ -6,6 +6,9 @@ on:
       runner_label:
         description: 'Runner label (macos-26, macos-15, macos-14)'
         default: 'macos-26'
+      shots_guest:
+        description: 'Patch the app so it opens the customer shell without login'
+        default: 'true'
 
 permissions:
   contents: write
@@ -61,6 +64,12 @@ jobs:
           key: pods-${{ runner.os }}-${{ hashFiles('app/ios/Podfile.lock') }}
           restore-keys: pods-${{ runner.os }}-
 
+      - name: Patch the app for screenshot capture
+        run: |
+          if [ "${'$'}{{ inputs.shots_guest || 'true' }}" = "true" ]; then
+            python3 scripts/patch_shots.py
+          fi
+
       - name: flutter pub get
         working-directory: app
         run: flutter pub get
@@ -68,7 +77,11 @@ jobs:
       - name: Build for the simulator
         working-directory: app
         run: |
-          flutter build ios --simulator --debug 2>&1 | tail -40
+          DART_DEFINES=""
+          if [ "${'$'}{{ inputs.shots_guest || 'true' }}" = "true" ]; then
+            DART_DEFINES="--dart-define=SHOTS_GUEST=true"
+          fi
+          flutter build ios --simulator --debug ${'$'}DART_DEFINES 2>&1 | tail -40
           ls -la build/ios/iphonesimulator/
 
       - name: Install idb (UI automation)
