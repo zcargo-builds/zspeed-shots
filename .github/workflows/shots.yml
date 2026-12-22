@@ -66,7 +66,7 @@ jobs:
 
       - name: Patch the app for screenshot capture
         run: |
-          if [ "${'$'}{{ inputs.shots_guest || 'true' }}" = "true" ]; then
+          if [ "${{ inputs.shots_guest || 'true' }}" = "true" ]; then
             python3 scripts/patch_shots.py
           fi
 
@@ -78,10 +78,10 @@ jobs:
         working-directory: app
         run: |
           DART_DEFINES=""
-          if [ "${'$'}{{ inputs.shots_guest || 'true' }}" = "true" ]; then
+          if [ "${{ inputs.shots_guest || 'true' }}" = "true" ]; then
             DART_DEFINES="--dart-define=SHOTS_GUEST=true"
           fi
-          flutter build ios --simulator --debug ${'$'}DART_DEFINES 2>&1 | tail -40
+          flutter build ios --simulator --debug $DART_DEFINES 2>&1 | tail -40
           ls -la build/ios/iphonesimulator/
 
       - name: Install idb (UI automation)
